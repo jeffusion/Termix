@@ -21,10 +21,7 @@
     <string name="app_update_discard">Discard downloaded APK</string>
     <string name="app_update_install">Install update</string>
     <string name="app_update_session_warning">Installing the update may interrupt open terminal sessions. Save your work first.</string>
-    <string name="app_update_unknown_source">Allow Android to install apps from Termix, then return here to open the installer.</string>
-    <string name="app_update_allow_source">Open Android settings</string>
-    <string name="app_update_source_settings_error">Android could not open the install permission screen.</string>
-    <string name="app_update_installer_error">Android could not open the package installer.</string>
+    <string name="app_update_installer_error">Android could not open the APK for installation.</string>
     <string name="app_update_network_error">Could not reach or download from GitHub. Check your connection and try again.</string>
     <string name="app_update_rate_error">GitHub is limiting requests. Try again later.</string>
     <string name="app_update_verify_error">The release or APK failed verification. Try again later.</string>
