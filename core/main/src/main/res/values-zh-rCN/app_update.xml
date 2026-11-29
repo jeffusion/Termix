@@ -21,10 +21,7 @@
     <string name="app_update_discard">放弃已下载的 APK</string>
     <string name="app_update_install">安装更新</string>
     <string name="app_update_session_warning">安装更新可能中断当前终端会话，请先保存工作。</string>
-    <string name="app_update_unknown_source">请在 Android 设置中允许 Termix 安装未知应用，再返回此处打开安装器。</string>
-    <string name="app_update_allow_source">打开 Android 设置</string>
-    <string name="app_update_source_settings_error">无法打开 Android 安装权限设置。</string>
-    <string name="app_update_installer_error">无法打开 Android 系统安装器。</string>
+    <string name="app_update_installer_error">Android 无法打开 APK 安装界面。</string>
     <string name="app_update_network_error">无法连接 GitHub 或完成下载。请检查网络连接后重试。</string>
     <string name="app_update_rate_error">GitHub 暂时限制了请求，请稍后重试。</string>
     <string name="app_update_verify_error">发布信息或 APK 校验失败，请稍后重试。</string>

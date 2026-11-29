@@ -5,12 +5,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import android.text.format.Formatter
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -207,44 +202,25 @@ private fun UpdateDetail(label: String, value: String, emphasized: Boolean = fal
 @Composable
 private fun ReadyUpdate(updater: GitHubAppUpdater, state: AppUpdateState.Ready, buttonModifier: Modifier) {
     val context = LocalContext.current
-    var canInstall by remember { mutableStateOf(canInstallFromTermix(context)) }
-    var installError by rememberSaveable(state.apk.path) {
-        mutableStateOf<Int?>(null)
-    }
-    val sourceSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        canInstall = canInstallFromTermix(context)
-    }
+    var installError by rememberSaveable(state.apk.path) { mutableStateOf(false) }
     Text(stringResource(R.string.app_update_ready, state.release.version))
     state.checkError?.let { Text(stringResource(updateErrorResource(it))) }
     Text(stringResource(R.string.app_update_session_warning))
-    if (!canInstall) Text(stringResource(R.string.app_update_unknown_source))
-    installError?.let { Text(stringResource(it)) }
+    if (installError) Text(stringResource(R.string.app_update_installer_error))
     Button(
         onClick = {
-            installError = null
-            canInstall = canInstallFromTermix(context)
-            val error = if (canInstall) R.string.app_update_installer_error else R.string.app_update_source_settings_error
+            installError = false
             try {
-                if (canInstall) {
-                    updater.openInstaller(state) { openSystemInstaller(context, it) }
-                } else {
-                    sourceSettings.launch(Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.fromParts("package", context.packageName, null),
-                    ))
-                }
+                updater.openInstaller(state) { openDownloadedApk(context, it) }
             } catch (_: ActivityNotFoundException) {
-                installError = error
+                installError = true
             } catch (_: SecurityException) {
-                installError = error
+                installError = true
             }
         },
         modifier = buttonModifier,
     ) {
-        Text(
-            stringResource(if (canInstall) R.string.app_update_install else R.string.app_update_allow_source),
-            textAlign = TextAlign.Center,
-        )
+        Text(stringResource(R.string.app_update_install), textAlign = TextAlign.Center)
     }
     TextButton(onClick = { updater.discardApk(state) }) {
         Text(stringResource(R.string.app_update_discard))
@@ -259,19 +235,12 @@ private fun updateErrorResource(error: UpdateError): Int = when (error) {
     UpdateError.STORAGE -> R.string.app_update_storage_error
 }
 
-private fun canInstallFromTermix(context: Context): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && context.packageManager.canRequestPackageInstalls()
-
-@Suppress("DEPRECATION")
-private fun openSystemInstaller(context: Context, apk: File) {
+private fun openDownloadedApk(context: Context, apk: File) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
-    val intent = Intent(Intent.ACTION_INSTALL_PACKAGE, uri).apply {
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/vnd.android.package-archive")
         clipData = ClipData.newRawUri(null, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    val installer = context.packageManager.queryIntentActivities(
-        intent, PackageManager.MATCH_SYSTEM_ONLY or PackageManager.MATCH_DEFAULT_ONLY,
-    ).firstOrNull()?.activityInfo ?: throw ActivityNotFoundException()
-    intent.setClassName(installer.packageName, installer.name)
     context.startActivity(intent)
 }
